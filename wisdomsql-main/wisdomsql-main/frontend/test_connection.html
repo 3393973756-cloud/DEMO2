@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Connection Test</title>
+</head>
+<body>
+    <h1>API Connection Test</h1>
+    <div id="result"></div>
+
+    <script>
+        async function testConnection() {
+            try {
+                // Test basic connection
+                const response = await fetch('http://localhost:8001/api/v1/sql/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        tables: [{
+                            name: "test",
+                            columns: [{
+                                name: "id",
+                                data_type: "BIGINT",
+                                nullable: false,
+                                primary_key: true,
+                                auto_increment: true
+                            }],
+                            indexes: [],
+                            foreign_keys: []
+                        }],
+                        db_name: "test_db"
+                    })
+                });
+
+                const text = await response.text();
+                document.getElementById('result').innerHTML = `
+                    <h3>Response:</h3>
+                    <pre>Status: ${response.status}</pre>
+                    <pre>Response Body: ${text}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h3>Error:</h3>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        // Test when page loads
+        testConnection();
+    </script>
+</body>
+</html>

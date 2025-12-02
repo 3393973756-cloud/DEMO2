@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Frontend Python Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; background: #52c41a; color: white; border: none; cursor: pointer; border-radius: 6px; }
+        pre { background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 8px; overflow-x: auto; font-family: monospace; }
+        .success { color: #52c41a; }
+        .error { color: #ff4d4f; }
+        .tabs { display: flex; margin-bottom: 20px; }
+        .tab { padding: 10px 20px; background: #e6f7ff; border: 1px solid #91d5ff; cursor: pointer; margin-right: 5px; border-radius: 4px 4px 0 0; }
+        .tab.active { background: #1890ff; color: white; }
+        .content { border: 1px solid #d9d9d9; padding: 20px; border-radius: 0 8px 8px 8px; background: white; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>前端Python代码生成测试</h1>
+    <button onclick="testPythonGeneration()">测试前端Python代码生成</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function testPythonGeneration() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>正在测试前端Python代码生成...</h3>';
+
+            // 使用与前端完全相同的数据格式
+            const customSchema = {
+                name: "blog_system",
+                description: "博客系统数据库",
+                tables: [
+                    {
+                        name: "users",
+                        comment: "用户表",
+                        columns: [
+                            {
+                                name: "id",
+                                data_type: "BIGINT",
+                                nullable: false,
+                                primary_key: true,
+                                auto_increment: true,
+                                comment: "用户ID"
+                            },
+                            {
+                                name: "username",
+                                data_type: "VARCHAR",
+                                length: 50,
+                                nullable: false,
+                                comment: "用户名"
+                            },
+                            {
+                                name: "email",
+                                data_type: "VARCHAR",
+                                length: 100,
+                                nullable: true,
+                                comment: "邮箱"
+                            },
+                            {
+                                name: "created_at",
+                                data_type: "DATETIME",
+                                nullable: false,
+                                comment: "创建时间"
+                            }
+                        ],
+                        indexes: [],
+                        foreign_keys: []
+                    }
+                ],
+                sql_statements: []
+            };
+
+            const options = {
+                include_models: true,
+                include_api: true,
+                include_crud: true,
+                include_web_ui: true,
+                framework: "fastapi"
+            };
+
+            try {
+                const response = await fetch('http://localhost:8001/api/v1/python/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        database_schema: customSchema,
+                        options: options
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <h3 class="success">✅ 前端Python代码生成成功!</h3>
+
+                        <div class="tabs">
+                            <div class="tab active" onclick="showTab('models')">SQLAlchemy 模型</div>
+                            <div class="tab" onclick="showTab('api')">API 路由</div>
+                            <div class="tab" onclick="showTab('crud')">CRUD 操作</div>
+                            <div class="tab" onclick="showTab('main')">主程序</div>
+                            <div class="tab" onclick="showTab('requirements')">依赖文件</div>
+                        </div>
+
+                        <div class="content">
+                            <div id="models" class="code-section">
+                                <h4>SQLAlchemy 模型代码</h4>
+                                <pre>${data.code.models}</pre>
+                            </div>
+                            <div id="api" class="code-section hidden">
+                                <h4>API 路由代码</h4>
+                                <pre>${data.code.api}</pre>
+                            </div>
+                            <div id="crud" class="code-section hidden">
+                                <h4>CRUD 操作代码</h4>
+                                <pre>${data.code.crud}</pre>
+                            </div>
+                            <div id="main" class="code-section hidden">
+                                <h4>主程序代码</h4>
+                                <pre>${data.code.main}</pre>
+                            </div>
+                            <div id="requirements" class="code-section hidden">
+                                <h4>依赖文件</h4>
+                                <pre>${data.code.requirements}</pre>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; padding: 15px; background: #f6ffed; border-radius: 6px;">
+                            <h4>🎉 生成统计</h4>
+                            <ul>
+                                <li>SQLAlchemy 模型: ${data.code.models.length} 字符</li>
+                                <li>API 路由: ${data.code.api.length} 字符</li>
+                                <li>CRUD 操作: ${data.code.crud.length} 字符</li>
+                                <li>主程序: ${data.code.main.length} 字符</li>
+                                <li>依赖文件: ${data.code.requirements.length} 字符</li>
+                            </ul>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <button onclick="copyToClipboard('${btoa(data.code.models)}')">复制模型代码</button>
+                            <button onclick="downloadFile('models.py', \`${data.code.models}\`)">下载模型文件</button>
+                        </div>
+                    `;
+
+                    // 存储代码到全局变量
+                    window.generatedCode = data.code;
+                } else {
+                    resultDiv.innerHTML = `<h3 class="error">❌ 生成失败</h3><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                console.error('详细错误:', error);
+                resultDiv.innerHTML = `<h3 class="error">❌ 网络错误</h3><p>${error.message}</p>`;
+            }
+        }
+
+        function showTab(tabName) {
+            // 隐藏所有代码段
+            document.querySelectorAll('.code-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // 移除所有标签的active类
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 显示选中的代码段
+            document.getElementById(tabName).classList.remove('hidden');
+
+            // 添加active类到选中的标签
+            event.target.classList.add('active');
+        }
+
+        function copyToClipboard(encodedCode) {
+            try {
+                const decodedCode = atob(encodedCode);
+                navigator.clipboard.writeText(decodedCode).then(() => {
+                    alert('代码已复制到剪贴板');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    alert('复制失败');
+                });
+            } catch (e) {
+                alert('复制功能暂不可用');
+            }
+        }
+
+        function downloadFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert(`${filename} 下载成功`);
+        }
+    </script>
+</body>
+</html>

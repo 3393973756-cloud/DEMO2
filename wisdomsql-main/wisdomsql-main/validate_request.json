@@ -1,0 +1,22 @@
+{
+  "tables": [
+    {
+      "name": "test_table",
+      "comment": "测试表",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "INT",
+          "nullable": false,
+          "primary_key": true,
+          "auto_increment": true,
+          "comment": "主键"
+        }
+      ],
+      "indexes": [],
+      "foreign_keys": []
+    }
+  ],
+  "db_name": "test_validation",
+  "db_type": "mysql"
+}

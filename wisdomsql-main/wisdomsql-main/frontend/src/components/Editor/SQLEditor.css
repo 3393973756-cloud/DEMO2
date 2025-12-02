@@ -1,0 +1,178 @@
+.sql-editor {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.editor-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.title-icon {
+  margin-right: 8px;
+}
+
+.template-section {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #1890ff;
+}
+
+.sql-input-section {
+  margin-top: 16px;
+}
+
+.editor-toolbar {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.sql-textarea {
+  width: 100%;
+  height: 400px;
+  padding: 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  background-color: #fafafa;
+  color: #262626;
+  transition: border-color 0.3s ease;
+}
+
+.sql-textarea:focus {
+  outline: none;
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+  background-color: white;
+}
+
+.sql-textarea:disabled {
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+  color: #999;
+}
+
+/* E-R 图预览样式 */
+.er-preview {
+  margin-top: 16px;
+}
+
+.er-stats {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #f0f7ff;
+  border-radius: 6px;
+  border-left: 4px solid #1890ff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.er-stats .ant-space {
+  flex-wrap: wrap;
+}
+
+.er-content {
+  min-height: 500px;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* ERDiagram 组件样式适配 */
+.er-content .er-diagram-container {
+  border: none;
+  box-shadow: none;
+}
+
+.er-content .ant-card-body {
+  padding: 0;
+}
+
+.er-content .diagram-canvas {
+  border: 1px solid #e8e8e8;
+  border-radius: 0 0 8px 8px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .sql-editor {
+    padding: 0 12px;
+  }
+
+  .sql-textarea {
+    height: 300px;
+    font-size: 12px;
+  }
+
+  .template-section .ant-space {
+    width: 100%;
+  }
+
+  .template-section .ant-btn {
+    margin-bottom: 8px;
+  }
+
+  .editor-toolbar {
+    text-align: center;
+  }
+
+  .editor-toolbar .ant-space {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .er-stats {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .er-content {
+    min-height: 400px;
+  }
+
+  .er-content .er-diagram-svg {
+    width: 100% !important;
+    height: 400px !important;
+  }
+}
+
+/* 加载动画 */
+.ant-spin-nested-loading > div > .ant-spin {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* 错误提示样式 */
+.ant-alert-error {
+  border-radius: 6px;
+}
+
+.ant-alert-error .ant-alert-description {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+/* Tab 样式优化 */
+.ant-tabs-content-holder {
+  background: white;
+  border-radius: 0 0 6px 6px;
+}
+
+.ant-tabs-tab {
+  border-radius: 6px 6px 0 0;
+}
+
+/* 标签页禁用状态 */
+.ant-tabs-tab-disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

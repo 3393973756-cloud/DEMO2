@@ -1,0 +1,59 @@
+.quickPython {
+  padding: 24px;
+
+  .quickStart {
+    margin-bottom: 24px;
+  }
+
+  .configSection {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+  }
+
+  .inputSection {
+    padding: 16px;
+  }
+
+  .previewSection {
+    padding: 16px;
+  }
+
+  .fileList {
+    max-height: 600px;
+    overflow-y: auto;
+  }
+
+  .fileHeader {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+
+    .fileIcon {
+      margin-right: 8px;
+      font-size: 16px;
+    }
+
+    .fileName {
+      font-weight: 500;
+      flex: 1;
+    }
+  }
+
+  .fileActions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .fileContent {
+    pre {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  }
+}

@@ -1,0 +1,43 @@
+🧠 WisdomSQL 启动说明
+====================================
+
+方法一：使用 PowerShell 脚本（推荐）
+-----------------------------------
+1. 在 wisdomsql 文件夹中右键
+2. 选择 "在终端中打开" 或 "PowerShell 窗口"
+3. 运行：.\start.ps1
+4. 如果提示权限问题，先运行：Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+方法二：手动启动后端
+-------------------
+1. 打开命令提示符（CMD）
+2. 进入后端目录：cd wisdomsql\backend
+3. 安装依赖：pip install -r requirements.txt
+4. 启动服务：python main.py
+5. 后端将在 http://localhost:8000 启动
+
+方法三：手动启动前端
+-------------------
+1. 新打开一个命令提示符（CMD）
+2. 进入前端目录：cd wisdomsql\frontend
+3. 安装依赖：npm install
+4. 启动服务：npm run dev
+5. 前端将在 http://localhost:3000 启动
+
+方法四：使用简化脚本
+-------------------
+1. 双击运行：run.bat（只启动后端）
+2. 或者手动启动前端
+
+如果遇到问题：
+-----------
+1. 确保已安装 Python 3.8+ 和 Node.js 16+
+2. 检查网络连接
+3. 运行测试：python test_dependencies.py
+4. 查看故障排除文档
+
+访问地址：
+---------
+- 前端界面：http://localhost:3000
+- 后端API：http://localhost:8000
+- API文档：http://localhost:8000/docs

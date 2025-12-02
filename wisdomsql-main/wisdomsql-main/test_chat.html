@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f2f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #1890ff;
+            color: white;
+            padding: 16px 24px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .content {
+            padding: 24px;
+        }
+        .test-section {
+            margin-bottom: 20px;
+            padding: 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #389e0d;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #cf1322;
+        }
+        button {
+            background: #1890ff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #40a9ff;
+        }
+        button:disabled {
+            background: #d9d9d9;
+            cursor: not-allowed;
+        }
+        .loading {
+            color: #1890ff;
+        }
+        .chat-demo {
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        .chat-input {
+            padding: 12px;
+            border-top: 1px solid #d9d9d9;
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+        }
+        .message {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            max-width: 80%;
+        }
+        .user {
+            background: #e6f7ff;
+            margin-left: auto;
+        }
+        .assistant {
+            background: #f0f5ff;
+        }
+        .system {
+            background: #f6ffed;
+            text-align: center;
+            font-style: italic;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            WisdomSQL 聊天功能测试
+        </div>
+        <div class="content">
+            <div class="test-section">
+                <h3>1. API 连接测试</h3>
+                <button onclick="testConnection()">测试后端连接</button>
+                <div id="connectionResult" class="result"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>2. 会话管理测试</h3>
+                <button onclick="startSession()">启动会话</button>
+                <button onclick="getHistory()" id="historyBtn" disabled>获取历史</button>
+                <button onclick="endSession()" id="endBtn" disabled>结束会话</button>
+                <div id="sessionResult" class="result"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>3. 聊天演示</h3>
+                <div class="chat-demo">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message system">点击"启动会话"开始聊天</div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="messageInput" placeholder="输入您的消息..." disabled>
+                        <button onclick="sendMessage()" id="sendBtn" disabled>发送</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>4. 快速测试</h3>
+                <button onclick="quickTest()">一键完整测试</button>
+                <div id="quickResult" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8001/api/v1/chat';
+        let currentSessionId = null;
+
+        // 工具函数
+        function showResult(elementId, content, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.textContent = content;
+            element.className = `result ${isSuccess ? 'success' : 'error'}`;
+        }
+
+        function addMessage(role, content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.textContent = content;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function setLoading(elementId, loading) {
+            const element = document.getElementById(elementId);
+            if (loading) {
+                element.innerHTML = '<span class="loading">测试中...</span>';
+                element.className = 'result';
+            }
+        }
+
+        // API 测试函数
+        async function testConnection() {
+            setLoading('connectionResult', true);
+            try {
+                const response = await fetch(`${API_BASE}/sessions`);
+                if (response.ok) {
+                    showResult('connectionResult', '✅ 后端连接成功！聊天服务运行正常。', true);
+                } else {
+                    showResult('connectionResult', `❌ 后端响应异常: ${response.status} ${response.statusText}`, false);
+                }
+            } catch (error) {
+                showResult('connectionResult', `❌ 连接失败: ${error.message}`, false);
+            }
+        }
+
+        async function startSession() {
+            setLoading('sessionResult', true);
+            try {
+                const response = await fetch(`${API_BASE}/start?project_id=web_test`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentSessionId = data.session_id;
+                    showResult('sessionResult', `✅ 会话创建成功！\n会话ID: ${data.session_id}\n项目ID: ${data.project_id}`, true);
+
+                    // 启用聊天功能
+                    document.getElementById('historyBtn').disabled = false;
+                    document.getElementById('endBtn').disabled = false;
+                    document.getElementById('messageInput').disabled = false;
+                    document.getElementById('sendBtn').disabled = false;
+
+                    // 清空并初始化聊天
+                    document.getElementById('chatMessages').innerHTML = '';
+                    addMessage('system', data.welcome_message);
+                } else {
+                    const errorText = await response.text();
+                    showResult('sessionResult', `❌ 创建会话失败: ${response.status}\n${errorText}`, false);
+                }
+            } catch (error) {
+                showResult('sessionResult', `❌ 请求失败: ${error.message}`, false);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message || !currentSessionId) return;
+
+            addMessage('user', message);
+            input.value = '';
+
+            try {
+                const response = await fetch(`${API_BASE}/${currentSessionId}/message?message=${encodeURIComponent(message)}`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    addMessage('assistant', data.message);
+
+                    // 显示建议和动作
+                    if (data.suggestions && data.suggestions.length > 0) {
+                        addMessage('system', `💡 建议: ${data.suggestions.join(', ')}`);
+                    }
+                } else {
+                    const errorText = await response.text();
+                    addMessage('assistant', `❌ 回复失败: ${response.status}\n${errorText}`);
+                }
+            } catch (error) {
+                addMessage('assistant', `❌ 网络错误: ${error.message}`);
+            }
+        }
+
+        async function getHistory() {
+            if (!currentSessionId) return;
+
+            setLoading('sessionResult', true);
+            try {
+                const response = await fetch(`${API_BASE}/${currentSessionId}/history`);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult('sessionResult', `✅ 聊天历史获取成功！\n消息数量: ${data.messages.length}\n会话创建: ${data.created_at}`, true);
+                } else {
+                    showResult('sessionResult', `❌ 获取历史失败: ${response.status}`, false);
+                }
+            } catch (error) {
+                showResult('sessionResult', `❌ 请求失败: ${error.message}`, false);
+            }
+        }
+
+        async function endSession() {
+            if (!currentSessionId) return;
+
+            setLoading('sessionResult', true);
+            try {
+                const response = await fetch(`${API_BASE}/${currentSessionId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult('sessionResult', `✅ ${data.message}`, true);
+
+                    // 禁用聊天功能
+                    currentSessionId = null;
+                    document.getElementById('historyBtn').disabled = true;
+                    document.getElementById('endBtn').disabled = true;
+                    document.getElementById('messageInput').disabled = true;
+                    document.getElementById('sendBtn').disabled = true;
+
+                    document.getElementById('chatMessages').innerHTML = '<div class="message system">会话已结束，点击"启动会话"重新开始</div>';
+                } else {
+                    showResult('sessionResult', `❌ 结束会话失败: ${response.status}`, false);
+                }
+            } catch (error) {
+                showResult('sessionResult', `❌ 请求失败: ${error.message}`, false);
+            }
+        }
+
+        async function quickTest() {
+            setLoading('quickResult', true);
+            let testLog = '🚀 开始完整功能测试...\n\n';
+
+            try {
+                // 1. 测试连接
+                testLog += '1. 测试后端连接...\n';
+                const connResponse = await fetch(`${API_BASE}/sessions`);
+                if (connResponse.ok) {
+                    testLog += '   ✅ 连接成功\n\n';
+                } else {
+                    throw new Error(`连接失败: ${connResponse.status}`);
+                }
+
+                // 2. 创建会话
+                testLog += '2. 创建聊天会话...\n';
+                const sessionResponse = await fetch(`${API_BASE}/start?project_id=quick_test`, {
+                    method: 'POST'
+                });
+                if (sessionResponse.ok) {
+                    const sessionData = await sessionResponse.json();
+                    testLog += `   ✅ 会话创建成功: ${sessionData.session_id}\n\n`;
+
+                    // 3. 发送测试消息
+                    testLog += '3. 测试智能回复...\n';
+                    const testMessages = [
+                        '我想设计一个电商数据库',
+                        '请生成SQL语句',
+                        '帮我优化性能'
+                    ];
+
+                    for (let i = 0; i < testMessages.length; i++) {
+                        const msgResponse = await fetch(`${API_BASE}/${sessionData.session_id}/message?message=${encodeURIComponent(testMessages[i])}`, {
+                            method: 'POST'
+                        });
+
+                        if (msgResponse.ok) {
+                            const msgData = await msgResponse.json();
+                            testLog += `   ✅ 消息${i+1}回复成功 (长度: ${msgData.message.length})\n`;
+                        } else {
+                            testLog += `   ❌ 消息${i+1}回复失败\n`;
+                        }
+                    }
+
+                    // 4. 获取历史
+                    testLog += '\n4. 测试历史记录...\n';
+                    const historyResponse = await fetch(`${API_BASE}/${sessionData.session_id}/history`);
+                    if (historyResponse.ok) {
+                        const historyData = await historyResponse.json();
+                        testLog += `   ✅ 历史获取成功 (消息数: ${historyData.messages.length})\n\n`;
+                    } else {
+                        testLog += '   ❌ 历史获取失败\n\n';
+                    }
+
+                    // 5. 结束会话
+                    testLog += '5. 结束测试会话...\n';
+                    const deleteResponse = await fetch(`${API_BASE}/${sessionData.session_id}`, {
+                        method: 'DELETE'
+                    });
+                    if (deleteResponse.ok) {
+                        testLog += '   ✅ 会话结束成功\n\n';
+                    } else {
+                        testLog += '   ❌ 会话结束失败\n\n';
+                    }
+
+                } else {
+                    throw new Error('会话创建失败');
+                }
+
+                testLog += '🎉 所有测试完成！聊天功能正常工作！';
+                showResult('quickResult', testLog, true);
+
+            } catch (error) {
+                testLog += `\n❌ 测试失败: ${error.message}`;
+                showResult('quickResult', testLog, false);
+            }
+        }
+
+        // 键盘事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('messageInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

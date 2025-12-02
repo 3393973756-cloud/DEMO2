@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SQL Generation Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; background: #1890ff; color: white; border: none; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 4px; white-space: pre-wrap; }
+        .success { color: #52c41a; }
+        .error { color: #ff4d4f; }
+    </style>
+</head>
+<body>
+    <h1>SQL Generation API Test</h1>
+
+    <button onclick="testBasicGeneration()">测试基础SQL生成</button>
+    <button onclick="testSmartGeneration()">测试智能SQL生成</button>
+    <button onclick="testAnalysis()">测试SQL分析</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function testBasicGeneration() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>正在测试基础SQL生成...</h3>';
+
+            try {
+                const response = await fetch('http://localhost:8001/api/v1/sql/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        tables: [{
+                            name: "users",
+                            columns: [
+                                {
+                                    name: "id",
+                                    data_type: "BIGINT",
+                                    nullable: false,
+                                    primary_key: true,
+                                    auto_increment: true,
+                                    comment: "用户ID"
+                                },
+                                {
+                                    name: "username",
+                                    data_type: "VARCHAR",
+                                    length: 50,
+                                    nullable: false,
+                                    comment: "用户名"
+                                },
+                                {
+                                    name: "email",
+                                    data_type: "VARCHAR",
+                                    length: 100,
+                                    nullable: true,
+                                    comment: "邮箱地址"
+                                },
+                                {
+                                    name: "created_at",
+                                    data_type: "DATETIME",
+                                    nullable: false,
+                                    comment: "创建时间"
+                                }
+                            ],
+                            comment: "用户表"
+                        }],
+                        db_name: "myapp"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <h3 class="success">✅ 基础SQL生成成功!</h3>
+                        <h4>生成的SQL语句:</h4>
+                        <pre>${data.sql_statements.join('\\n')}</pre>
+                        <h4>数据库信息:</h4>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h3 class="error">❌ 生成失败: ${data.detail}</h3>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h3 class="error">❌ 网络错误: ${error.message}</h3>`;
+            }
+        }
+
+        async function testSmartGeneration() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>正在测试智能SQL生成...</h3>';
+
+            try {
+                const response = await fetch('http://localhost:8001/api/v1/sql/smart-generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_description: "我需要一个用户管理系统，包含用户信息、订单和商品表",
+                        db_name: "ecommerce"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <h3 class="success">✅ 智能SQL生成成功!</h3>
+                        <h4>提取的实体:</h4>
+                        <pre>${JSON.stringify(data.extracted_entities, null, 2)}</pre>
+                        <h4>生成的SQL语句:</h4>
+                        <pre>${data.generated_sql.sql_statements.join('\\n')}</pre>
+                        <h4>分析建议:</h4>
+                        <pre>${JSON.stringify(data.analysis, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h3 class="error">❌ 智能生成失败: ${data.detail}</h3>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h3 class="error">❌ 网络错误: ${error.message}</h3>`;
+            }
+        }
+
+        async function testAnalysis() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>正在测试SQL分析...</h3>';
+
+            try {
+                const sqlStatements = [
+                    "CREATE TABLE users (id BIGINT PRIMARY KEY, username VARCHAR(50), email VARCHAR(100));",
+                    "CREATE TABLE orders (id BIGINT PRIMARY KEY, user_id BIGINT, amount DECIMAL(10,2));"
+                ];
+
+                const response = await fetch('http://localhost:8001/api/v1/sql/analyze-and-optimize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(sqlStatements)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <h3 class="success">✅ SQL分析成功!</h3>
+                        <h4>统计信息:</h4>
+                        <pre>${JSON.stringify(data.statistics, null, 2)}</pre>
+                        <h4>分析结果:</h4>
+                        <pre>${JSON.stringify(data.analysis, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h3 class="error">❌ 分析失败: ${data.detail}</h3>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h3 class="error">❌ 网络错误: ${error.message}</h3>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Python Generation Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; background: #52c41a; color: white; border: none; cursor: pointer; border-radius: 6px; }
+        button:hover { background: #73d13d; }
+        pre { background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 8px; overflow-x: auto; font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace; font-size: 13px; }
+        .success { color: #52c41a; }
+        .error { color: #ff4d4f; }
+        .section { margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 8px; }
+        .tabs { display: flex; margin-bottom: 20px; }
+        .tab { padding: 10px 20px; background: #e6f7ff; border: 1px solid #91d5ff; cursor: pointer; margin-right: 5px; border-radius: 4px 4px 0 0; }
+        .tab.active { background: #1890ff; color: white; }
+        .content { border: 1px solid #d9d9d9; padding: 20px; border-radius: 0 8px 8px 8px; background: white; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>🐍 Python 代码生成测试</h1>
+
+    <div class="section">
+        <button onclick="testBasicGeneration()">测试基础Python代码生成</button>
+        <button onclick="testAdvancedGeneration()">测试高级Python代码生成</button>
+        <button onclick="testMultiTableGeneration()">测试多表项目生成</button>
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+        let currentCode = {};
+
+        async function testBasicGeneration() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>正在测试基础Python代码生成...</h3>';
+
+            try {
+                const response = await fetch('http://localhost:8001/api/v1/python/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        database_schema: {
+                            name: "simple_app",
+                            description: "简单应用数据库",
+                            tables: [{
+                                name: "users",
+                                columns: [
+                                    {
+                                        name: "id",
+                                        data_type: "BIGINT",
+                                        nullable: false,
+                                        primary_key: true,
+                                        auto_increment: true,
+                                        comment: "用户ID"
+                                    },
+                                    {
+                                        name: "name",
+                                        data_type: "VARCHAR",
+                                        length: 100,
+                                        nullable: false,
+                                        comment: "用户名"
+                                    },
+                                    {
+                                        name: "email",
+                                        data_type: "VARCHAR",
+                                        length: 150,
+                                        nullable: true,
+                                        comment: "邮箱地址"
+                                    }
+                                ],
+                                indexes: [],
+                                foreign_keys: []
+                            }],
+                            sql_statements: []
+                        },
+                        options: {
+                            include_models: true,
+                            include_api: true,
+                            include_crud: true,
+                            include_web_ui: false,
+                            framework: "fastapi"
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentCode = data.code;
+                    resultDiv.innerHTML = `
+                        <h3 class="success">✅ 基础Python代码生成成功!</h3>
+                        <div class="tabs">
+                            <div class="tab active" onclick="showTab('models')">SQLAlchemy 模型</div>
+                            <div class="tab" onclick="showTab('api')">API 路由</div>
+                            <div class="tab" onclick="showTab('crud')">CRUD 操作</div>
+                            <div class="tab" onclick="showTab('main')">主程序</div>
+                            <div class="tab" onclick="showTab('requirements')">依赖文件</div>
+                        </div>
+                        <div class="content">
+                            <div id="models" class="code-section"><pre>${data.code.models}</pre></div>
+                            <div id="api" class="code-section hidden"><pre>${data.code.api}</pre></div>
+                            <div id="crud" class="code-section hidden"><pre>${data.code.crud}</pre></div>
+                            <div id="main" class="code-section hidden"><pre>${data.code.main}</pre></div>
+                            <div id="requirements" class="code-section hidden"><pre>${data.code.requirements}</pre></div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button onclick="copyCode('models')">复制模型代码</button>
+                            <button onclick="downloadCode('models.py', currentCode.models)">下载模型文件</button>
+                            <button onclick="downloadAllFiles()">下载完整项目</button>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <h4>📁 项目结构</h4>
+                            <pre style="background: #f5f5f5;">${JSON.stringify(data.structure, null, 2)}</pre>
+                            <h4>🚀 运行说明</h4>
+                            <ul>
+                                ${data.instructions.map(inst => `<li>${inst}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h3 class="error">❌ 生成失败: ${data.detail}</h3>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h3 class="error">❌ 网络错误: ${error.message}</h3>`;
+            }
+        }
+
+        async function testAdvancedGeneration() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>正在测试高级Python代码生成...</h3>';
+
+            try {
+                const response = await fetch('http://localhost:8001/api/v1/python/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        database_schema: {
+                            name: "blog_system",
+                            description: "博客系统数据库",
+                            tables: [
+                                {
+                                    name: "users",
+                                    columns: [
+                                        {
+                                            name: "id",
+                                            data_type: "BIGINT",
+                                            nullable: false,
+                                            primary_key: true,
+                                            auto_increment: true,
+                                            comment: "用户ID"
+                                        },
+                                        {
+                                            name: "username",
+                                            data_type: "VARCHAR",
+                                            length: 50,
+                                            nullable: false,
+                                            comment: "用户名"
+                                        },
+                                        {
+                                            name: "email",
+                                            data_type: "VARCHAR",
+                                            length: 100,
+                                            nullable: false,
+                                            comment: "邮箱"
+                                        },
+                                        {
+                                            name: "password_hash",
+                                            data_type: "VARCHAR",
+                                            length: 255,
+                                            nullable: false,
+                                            comment: "密码哈希"
+                                        },
+                                        {
+                                            name: "created_at",
+                                            data_type: "DATETIME",
+                                            nullable: false,
+                                            comment: "创建时间"
+                                        }
+                                    ],
+                                    indexes: [],
+                                    foreign_keys: []
+                                },
+                                {
+                                    name: "posts",
+                                    columns: [
+                                        {
+                                            name: "id",
+                                            data_type: "BIGINT",
+                                            nullable: false,
+                                            primary_key: true,
+                                            auto_increment: true,
+                                            comment: "文章ID"
+                                        },
+                                        {
+                                            name: "title",
+                                            data_type: "VARCHAR",
+                                            length: 200,
+                                            nullable: false,
+                                            comment: "标题"
+                                        },
+                                        {
+                                            name: "content",
+                                            data_type: "TEXT",
+                                            nullable: true,
+                                            comment: "内容"
+                                        },
+                                        {
+                                            name: "author_id",
+                                            data_type: "BIGINT",
+                                            nullable: false,
+                                            comment: "作者ID"
+                                        },
+                                        {
+                                            name: "created_at",
+                                            data_type: "DATETIME",
+                                            nullable: false,
+                                            comment: "创建时间"
+                                        }
+                                    ],
+                                    indexes: [],
+                                    foreign_keys: []
+                                }
+                            ],
+                            sql_statements: []
+                        },
+                        options: {
+                            include_models: true,
+                            include_api: true,
+                            include_crud: true,
+                            include_web_ui: true,
+                            framework: "fastapi"
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentCode = data.code;
+                    resultDiv.innerHTML = `
+                        <h3 class="success">✅ 高级Python代码生成成功!</h3>
+                        <div style="margin: 20px 0; padding: 15px; background: #f0f5ff; border-radius: 6px;">
+                            <h4>📊 生成统计</h4>
+                            <p>生成了 ${data.structure ? '完整的' : ''} Web 应用项目，包含：</p>
+                            <ul>
+                                <li>🗄️ ${data.structure ? '2个' : '多个'} SQLAlchemy 模型</li>
+                                <li>🌐 RESTful API 接口</li>
+                                <li>🔧 CRUD 操作封装</li>
+                                <li>🚀 FastAPI 应用配置</li>
+                            </ul>
+                        </div>
+                        <div class="tabs">
+                            <div class="tab active" onclick="showTab('models')">SQLAlchemy 模型</div>
+                            <div class="tab" onclick="showTab('api')">API 路由</div>
+                            <div class="tab" onclick="showTab('crud')">CRUD 操作</div>
+                            <div class="tab" onclick="showTab('main')">主程序</div>
+                            <div class="tab" onclick="showTab('requirements')">依赖文件</div>
+                        </div>
+                        <div class="content">
+                            <div id="models" class="code-section"><pre>${data.code.models}</pre></div>
+                            <div id="api" class="code-section hidden"><pre>${data.code.api}</pre></div>
+                            <div id="crud" class="code-section hidden"><pre>${data.code.crud}</pre></div>
+                            <div id="main" class="code-section hidden"><pre>${data.code.main}</pre></div>
+                            <div id="requirements" class="code-section hidden"><pre>${data.code.requirements}</pre></div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button onclick="downloadAllFiles()">📦 下载完整项目</button>
+                            <button onclick="runLocally()">🚀 本地运行说明</button>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h3 class="error">❌ 生成失败: ${data.detail}</h3>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h3 class="error">❌ 网络错误: ${error.message}</h3>`;
+            }
+        }
+
+        async function testMultiTableGeneration() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>正在测试多表项目生成...</h3>';
+
+            try {
+                const response = await fetch('http://localhost:8001/api/v1/python/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        database_schema: {
+                            name: "ecommerce",
+                            description: "电商系统数据库",
+                            tables: [
+                                {
+                                    name: "users",
+                                    columns: [
+                                        { name: "id", data_type: "BIGINT", nullable: false, primary_key: true, auto_increment: true, comment: "用户ID" },
+                                        { name: "username", data_type: "VARCHAR", length: 50, nullable: false, comment: "用户名" },
+                                        { name: "email", data_type: "VARCHAR", length: 120, nullable: false, comment: "邮箱" }
+                                    ],
+                                    indexes: [],
+                                    foreign_keys: []
+                                },
+                                {
+                                    name: "products",
+                                    columns: [
+                                        { name: "id", data_type: "BIGINT", nullable: false, primary_key: true, auto_increment: true, comment: "商品ID" },
+                                        { name: "name", data_type: "VARCHAR", length: 200, nullable: false, comment: "商品名称" },
+                                        { name: "price", data_type: "DECIMAL", nullable: false, comment: "价格" }
+                                    ],
+                                    indexes: [],
+                                    foreign_keys: []
+                                },
+                                {
+                                    name: "orders",
+                                    columns: [
+                                        { name: "id", data_type: "BIGINT", nullable: false, primary_key: true, auto_increment: true, comment: "订单ID" },
+                                        { name: "user_id", data_type: "BIGINT", nullable: false, comment: "用户ID" },
+                                        { name: "total_amount", data_type: "DECIMAL", nullable: false, comment: "总金额" }
+                                    ],
+                                    indexes: [],
+                                    foreign_keys: []
+                                }
+                            ],
+                            sql_statements: []
+                        },
+                        options: {
+                            include_models: true,
+                            include_api: true,
+                            include_crud: true,
+                            include_web_ui: true,
+                            framework: "fastapi"
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentCode = data.code;
+                    resultDiv.innerHTML = `
+                        <h3 class="success">✅ 多表项目生成成功!</h3>
+                        <div style="margin: 20px 0; padding: 15px; background: #f6ffed; border-radius: 6px;">
+                            <h4>🎉 项目信息</h4>
+                            <p>成功生成电商系统 Web 应用，包含 3 个数据表和完整的 CRUD 操作。</p>
+                        </div>
+                        <div class="tabs">
+                            <div class="tab active" onclick="showTab('models')">SQLAlchemy 模型</div>
+                            <div class="tab" onclick="showTab('api')">API 路由</div>
+                            <div class="tab" onclick="showTab('crud')">CRUD 操作</div>
+                            <div class="tab" onclick="showTab('main')">主程序</div>
+                            <div class="tab" onclick="showTab('requirements')">依赖文件</div>
+                        </div>
+                        <div class="content">
+                            <div id="models" class="code-section"><pre>${data.code.models}</pre></div>
+                            <div id="api" class="code-section hidden"><pre>${data.code.api}</pre></div>
+                            <div id="crud" class="code-section hidden"><pre>${data.code.crud}</pre></div>
+                            <div id="main" class="code-section hidden"><pre>${data.code.main}</pre></div>
+                            <div id="requirements" class="code-section hidden"><pre>${data.code.requirements}</pre></div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button onclick="downloadAllFiles()">📦 下载完整项目</button>
+                            <button onclick="viewProjectStructure()">📁 查看项目结构</button>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h3 class="error">❌ 生成失败: ${data.detail}</h3>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h3 class="error">❌ 网络错误: ${error.message}</h3>`;
+            }
+        }
+
+        function showTab(tabName) {
+            // 隐藏所有代码段
+            document.querySelectorAll('.code-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // 移除所有标签的active类
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 显示选中的代码段
+            document.getElementById(tabName).classList.remove('hidden');
+
+            // 添加active类到选中的标签
+            event.target.classList.add('active');
+        }
+
+        function copyCode(type) {
+            if (!currentCode[type]) {
+                alert('没有可复制的代码');
+                return;
+            }
+
+            navigator.clipboard.writeText(currentCode[type]).then(() => {
+                alert(`${type} 代码已复制到剪贴板`);
+            }).catch(err => {
+                console.error('复制失败:', err);
+                alert('复制失败');
+            });
+        }
+
+        function downloadCode(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadAllFiles() {
+            if (!currentCode.models) {
+                alert('请先生成代码');
+                return;
+            }
+
+            const files = [
+                { name: 'app/models.py', content: currentCode.models },
+                { name: 'app/api/routes.py', content: currentCode.api },
+                { name: 'app/crud.py', content: currentCode.crud },
+                { name: 'main.py', content: currentCode.main },
+                { name: 'requirements.txt', content: currentCode.requirements },
+                { name: 'app/__init__.py', content: '' },
+                { name: 'app/api/__init__.py', content: '' }
+            ];
+
+            files.forEach(file => {
+                downloadCode(file.name, file.content);
+            });
+        }
+
+        function runLocally() {
+            alert(`
+🚀 本地运行说明：
+
+1. 安装依赖：
+   pip install -r requirements.txt
+
+2. 配置数据库连接（在 app/database.py 中）
+
+3. 运行应用：
+   python main.py
+
+4. 访问 http://localhost:8000 查看API文档
+            `);
+        }
+
+        function viewProjectStructure() {
+            if (!currentCode.models) {
+                alert('请先生成代码');
+                return;
+            }
+
+            alert(`
+📁 生成的项目结构：
+project/
+├── main.py                 # 应用入口
+├── requirements.txt        # 依赖文件
+└── app/
+    ├── __init__.py
+    ├── models.py          # SQLAlchemy 模型
+    ├── crud.py            # CRUD 操作
+    ├── api/
+    │   ├── __init__.py
+    │   └── routes.py      # API 路由
+    └── database.py        # 数据库配置（需要手动创建）
+            `);
+        }
+    </script>
+</body>
+</html>

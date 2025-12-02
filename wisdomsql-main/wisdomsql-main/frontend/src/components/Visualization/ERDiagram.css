@@ -1,0 +1,209 @@
+.er-diagram-container {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.diagram-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.diagram-controls {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #1890ff;
+}
+
+.diagram-canvas {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  overflow: hidden;
+  background: white;
+}
+
+.er-diagram-svg {
+  display: block;
+  cursor: grab;
+  background: white;
+}
+
+.er-diagram-svg.dragging {
+  cursor: grabbing;
+}
+
+/* 网格样式 */
+.grid line {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* 节点组样式 */
+.node-group {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.node-group:hover {
+  filter: brightness(1.1);
+}
+
+.node-group:hover rect,
+.node-group:hover ellipse,
+.node-group:hover polygon {
+  stroke-width: 3;
+  filter: url(#node-shadow) brightness(1.1);
+}
+
+/* 动画效果 */
+.node-group rect,
+.node-group ellipse,
+.node-group polygon {
+  transition: all 0.3s ease;
+}
+
+/* 连接线样式 */
+.er-diagram-svg line {
+  transition: all 0.3s ease;
+}
+
+.er-diagram-svg text {
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .diagram-controls {
+    .ant-row {
+      flex-direction: column;
+      align-items: stretch !important;
+    }
+
+    .ant-col {
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .ant-slider {
+      width: 100% !important;
+    }
+  }
+
+  .diagram-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .ant-space {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ant-select {
+    width: 100% !important;
+  }
+}
+
+/* 加载状态 */
+.diagram-canvas.loading {
+  position: relative;
+}
+
+.diagram-canvas.loading::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  z-index: 1;
+}
+
+/* 工具提示样式 */
+.node-tooltip {
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 1000;
+  max-width: 200px;
+}
+
+/* 选择框样式 */
+.node-group.selected rect,
+.node-group.selected ellipse,
+.node-group.selected polygon {
+  stroke: #1890ff;
+  stroke-width: 3;
+  stroke-dasharray: 5, 5;
+  animation: dash 0.5s linear infinite;
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+/* 卡片标题样式优化 */
+.ant-card-head-title {
+  font-weight: 600;
+}
+
+.ant-card-extra {
+  .ant-space {
+    align-items: center;
+  }
+}
+
+/* 滑块样式 */
+.ant-slider {
+  margin: 0 8px;
+}
+
+.ant-slider-rail {
+  background: #e8e8e8;
+}
+
+.ant-slider-track {
+  background: #1890ff;
+}
+
+.ant-slider-handle {
+  border-color: #1890ff;
+}
+
+/* 按钮组样式 */
+.ant-card-extra .ant-btn {
+  border: 1px solid #e8e8e8;
+  transition: all 0.3s ease;
+}
+
+.ant-card-extra .ant-btn:hover {
+  border-color: #1890ff;
+  color: #1890ff;
+}
+
+/* 选择器样式 */
+.ant-select-selector {
+  border-radius: 6px;
+}
+
+/* 文本样式 */
+.ant-typography {
+  color: #262626;
+}
+
+/* 焦点样式 */
+.er-diagram-svg:focus {
+  outline: 2px solid #1890ff;
+  outline-offset: 2px;
+}

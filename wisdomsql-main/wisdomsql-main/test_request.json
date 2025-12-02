@@ -1,0 +1,36 @@
+{
+  "tables": [
+    {
+      "name": "users",
+      "comment": "用户信息表",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "auto_increment": true,
+          "comment": "用户唯一标识"
+        },
+        {
+          "name": "username",
+          "data_type": "VARCHAR",
+          "length": 50,
+          "nullable": false,
+          "comment": "用户名"
+        },
+        {
+          "name": "email",
+          "data_type": "VARCHAR",
+          "length": 100,
+          "nullable": false,
+          "comment": "邮箱地址"
+        }
+      ],
+      "indexes": ["username", "email"],
+      "foreign_keys": []
+    }
+  ],
+  "db_name": "test_database",
+  "db_type": "mysql"
+}
